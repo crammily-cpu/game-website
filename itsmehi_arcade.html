@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>It’s Me Hi I’m The Problem Dictionary — Arcade</title>
+<style>
+:root{
+  --bg:#020202;
+  --neon:#00fef0;
+  --accent:#ff00ff;
+  --card:#071018;
+  --muted:#9ee;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter, Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#000 0%, #02040a 100%);
+  color:var(--neon);
+  -webkit-font-smoothing:antialiased;
+}
+.header{
+  padding:28px 24px;
+  text-align:center;
+  border-bottom:1px solid rgba(0,255,240,0.05);
+}
+.title{
+  font-size:28px;
+  letter-spacing:0.6px;
+  text-shadow:0 0 12px rgba(0,255,240,0.12);
+  margin:0;
+}
+.subtitle{margin:6px 0 0;color:var(--muted);font-size:14px}
+.container{
+  display:flex;
+  gap:18px;
+  padding:18px;
+  align-items:flex-start;
+}
+/* left column: library */
+.library{
+  width:420px;
+  max-width:42%;
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));
+  border-radius:12px;
+  padding:14px;
+  border:1px solid rgba(0,255,240,0.06);
+  box-shadow:0 8px 40px rgba(0,0,0,0.6);
+}
+.search{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.search input{
+  flex:1;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid rgba(0,255,240,0.06);
+  background:#010101;
+  color:var(--neon);
+}
+.category{
+  margin:10px 0;
+}
+.category h3{
+  margin:6px 4px;
+  font-size:14px;
+  color:var(--accent);
+  text-shadow:0 0 8px rgba(255,0,255,0.08);
+}
+.game-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.game {
+  background:transparent;
+  border:1px solid rgba(0,255,240,0.06);
+  padding:8px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  color:var(--neon);
+  min-width:140px;
+  max-width:100%;
+  text-align:center;
+  font-size:13px;
+  box-shadow:0 0 12px rgba(0,255,240,0.02);
+}
+.game:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,255,240,0.06);}
+
+/* right column: player */
+.player{
+  flex:1;
+  min-width:320px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.008), rgba(255,255,255,0.004));
+  border-radius:12px;
+  padding:12px;
+  border:1px solid rgba(0,255,240,0.06);
+}
+.frame-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:8px;
+}
+.frame-title h3{margin:0;font-size:16px;color:var(--neon)}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{
+  padding:8px 12px;border-radius:8px;border:1px solid rgba(0,255,240,0.06);
+  background:transparent;color:var(--neon);cursor:pointer;font-size:13px;
+}
+.btn:active{transform:translateY(1px);}
+.player-frame{
+  width:100%;
+  height:640px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#000;
+  border:1px solid rgba(255,255,255,0.02);
+}
+.player-frame iframe{
+  width:100%;
+  height:100%;
+  border:0;
+  background:#000;
+}
+
+/* footer */
+.footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:12px;margin-top:6px}
+
+/* responsive */
+@media(max-width:900px){
+  .container{flex-direction:column;padding:12px}
+  .library{width:100%;max-width:100%}
+  .player{width:100%}
+  .player-frame{height:520px}
+}
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">It’s Me Hi I’m The Problem Dictionary — Arcade</h1>
+    <div class="subtitle">Neon game hub — click a game to try to play inside the site (will open in the player when allowed)</div>
+  </div>
+
+  <div class="container">
+    <div class="library" id="library">
+      <div class="search">
+        <input id="filter" placeholder="Search games..." />
+        <button class="btn" id="clear">Clear</button>
+      </div>
+
+      <!-- Categories and game buttons -->
+      <div class="category">
+        <h3>Action & Racing</h3>
+        <div class="game-list" id="cat-action">
+          <!-- games inserted by JS -->
+        </div>
+      </div>
+
+      <div class="category">
+        <h3>Puzzle & Casual</h3>
+        <div class="game-list" id="cat-puzzle"></div>
+      </div>
+
+      <div class="category">
+        <h3>Shooters & Fighting</h3>
+        <div class="game-list" id="cat-shooter"></div>
+      </div>
+
+      <div class="category">
+        <h3>Classics & Multiplayer</h3>
+        <div class="game-list" id="cat-classic"></div>
+      </div>
+
+      <div class="category">
+        <h3>Misc / Mini & Favorites</h3>
+        <div class="game-list" id="cat-mini"></div>
+      </div>
+    </div>
+
+    <div class="player">
+      <div class="frame-title">
+        <h3 id="currentTitle">No game loaded — pick a game from the left</h3>
+        <div class="controls">
+          <button class="btn" id="openNew">Open in new tab</button>
+          <button class="btn" id="mute">Mute</button>
+        </div>
+      </div>
+
+      <div class="player-frame" id="frameContainer">
+        <!-- iframe player -->
+        <iframe id="player" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+      </div>
+
+      <div class="note" id="note">Tip: Some sites block embedding. If a game doesn't load, click "Open in new tab".</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Built by you • Neon style • All links point to third-party game hosts when embedding is blocked.<br>
+    You can host this static page on GitHub Pages (free) or open it locally.
+  </div>
+
+<script>
+// Master list of games with preferred play URLs (when possible).
+// For many games we use common host URLs; if embedding is blocked, use the host as fallback.
+const games = [
+  // Action & Racing
+  {name:"Drive Mad", url:"https://poki.com/en/g/drive-mad"},
+  {name:"MR RACER : Car Racing Game", url:"https://poki.com/en/g/mr-racer"},
+  {name:"Moto X3M Bike Race Game", url:"https://poki.com/en/g/moto-x3m"},
+  {name:"Moto X3M 5: Pool Party", url:"https://poki.com/en/g/moto-x3m-5"},
+  {name:"Temple Run 2", url:"https://www.crazygames.com/game/temple-run-2"},
+  {name:"Hills of Steel", url:"https://poki.com/en/g/hills-of-steel"},
+  {name:"Tunnel Rush", url:"https://poki.com/en/g/tunnel-rush"},
+  {name:"Red Ball 4", url:"https://www.crazygames.com/game/red-ball-4"},
+  {name:"Retro Bowl", url:"https://www.crazygames.com/game/retro-bowl"},
+  {name:"Dreadhead Parkour", url:"https://poki.com/en/g/parkour-games"},
+  // Puzzle & Casual
+  {name:"Cookie Clicker", url:"https://orteil.dashnet.org/cookieclicker/"},
+  {name:"Mahjong", url:"https://www.247mahjong.com/"},
+  {name:"Patience (Solitaire)", url:"https://www.247solitaire.com/"},
+  {name:"Sudoku", url:"https://sudoku.com"},
+  {name:"Happy Glass", url:"https://www.crazygames.com/game/happy-glass"},
+  {name:"Bubble Shooter", url:"https://www.crazygames.com/game/bubble-shooter"},
+  {name:"Marble Run 3D - Country Balls", url:"https://poki.com/en/g/marble-run-3d"},
+  {name:"Color Pencil Run: Drawing Game", url:"https://poki.com/en/g/color-pencil-run"},
+  {name:"Blocky Blast", url:"https://poki.com/en/g/blocky-blast"},
+  {name:"Words of Wonders: Crossword", url:"https://www.crazygames.com/game/words-of-wonders"},
+  // Shooter & Fighting
+  {name:"Bullet Bros", url:"https://poki.com/en/g/bullet-bros"},
+  {name:"Iron Snout", url:"https://poki.com/en/g/iron-snout"},
+  {name:"Mr Bullet - Spy Puzzles", url:"https://poki.com/en/g/mr-bullet"},
+  {name:"Johnny Trigger - Sniper Game", url:"https://poki.com/en/g/johnny-trigger"},
+  {name:"Getaway Shootout", url:"https://www.crazygames.com/game/getaway-shootout"},
+  {name:"Stickman Dragon Fight", url:"https://poki.com/en/g/stickman-dragon-fight"},
+  {name:"Sword Masters", url:"https://poki.com/en/g/sword-masters"},
+  // Classics & Multiplayer
+  {name:"Among Us (web)", url:"https://www.innersloth.com/gameAmongUs.php"},
+  {name:"Roblox (official)", url:"https://www.roblox.com/"},
+  {name:"Minecraft (classic)", url:"https://classic.minecraft.net/"},
+  {name:"Scary Teacher 3D", url:"https://poki.com/en/g/scary-teacher-3d"},
+  {name:"Tag", url:"https://poki.com/en/g/tag"},
+  {name:"8 Ball Pool", url:"https://www.miniclip.com/games/8-ball-pool-multiplayer/"},
+  {name:"BitLife", url:"https://play.google.com/store/apps/details?id=net.candywriter.bitlife"}, // app store fallback
+  // Mini / Misc
+  {name:"Monkey Mart", url:"https://poki.com/en/g/monkey-mart"},
+  {name:"My Perfect Hotel", url:"https://poki.com/en/g/my-perfect-hotel"},
+  {name:"Vortella's Dress Up", url:"https://www.gamesgames.com/game/vortellas-dress-up"},
+  {name:"Brain Test: Tricky Puzzles", url:"https://play.google.com/store/apps/details?id=com.unico.ig.brain.test"},
+  {name:"Draw To Smash: Logic puzzle", url:"https://poki.com/en/g/draw-to-smash"},
+  {name:"Plonky", url:"https://www.crazygames.com/game/plonky"},
+  {name:"Level Devil - NOT A Troll Game", url:"https://poki.com/en/g/level-devil"},
+  {name:"Stickman Hook", url:"https://poki.com/en/g/stickman-hook"},
+  {name:"Drive Mad (duplicate)", url:"https://poki.com/en/g/drive-mad"},
+  {name:"Mophead Dash", url:"https://poki.com/en/g/mophead-dash"},
+  {name:"Narrow One", url:"https://poki.com/en/g/narrow-one"},
+  {name:"Punch Legend Simulator", url:"https://poki.com/en/g/punch-legend-simulator"},
+  {name:"Merge Arena", url:"https://poki.com/en/g/merge-arena"},
+  {name:"All Games - All in one Games", url:"https://poki.com/"},
+  {name:"Johnny Trigger - Sniper Game (duplicate)", url:"https://poki.com/en/g/johnny-trigger"},
+  {name:"Plonky (duplicate)", url:"https://www.crazygames.com/game/plonky"}
+];
+
+// Simple categorization mapping (by index ranges above)
+const categories = {
+  "cat-action":[0,1,2,3,4,5,6,7,8,9],
+  "cat-puzzle":[10,11,12,13,14,15,16,17,18,19],
+  "cat-shooter":[20,21,22,23,24,25,26],
+  "cat-classic":[27,28,29,30,31,32,33],
+  "cat-mini":[34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+};
+
+function createGameButton(game){
+  const btn = document.createElement('div');
+  btn.className='game';
+  btn.textContent=game.name;
+  btn.onclick = ()=> loadGame(game);
+  btn.dataset.url = game.url;
+  return btn;
+}
+
+function loadGame(game){
+  const iframe = document.getElementById('player');
+  const title = document.getElementById('currentTitle');
+  const openBtn = document.getElementById('openNew');
+  title.textContent = game.name;
+  // set iframe src and also set open in new tab link
+  iframe.src = game.url;
+  openBtn.onclick = ()=> window.open(game.url, '_blank');
+  // note: many external sites block embedding; iframe may remain blank; user can open in new tab
+  document.getElementById('note').textContent = "If the game doesn't load inside the player, click 'Open in new tab'. Some hosts disallow embedding.";
+}
+
+// Populate lists
+for(const key of Object.keys(categories)){
+  const container = document.getElementById(key);
+  const [start, ...rest] = [categories[key]];
+  // categories mapping stores arrays of indices; start value is the array itself
+  const indices = categories[key];
+  for(const i of indices){
+    if(games[i]) container.appendChild(createGameButton(games[i]));
+  }
+}
+
+// Search filter
+const filterInput = document.getElementById('filter');
+filterInput.addEventListener('input', ()=>{
+  const q = filterInput.value.toLowerCase().trim();
+  document.querySelectorAll('.game').forEach(g=>{
+    if(!q) return g.style.display='inline-block';
+    const name = g.textContent.toLowerCase();
+    g.style.display = name.includes(q) ? 'inline-block' : 'none';
+  });
+});
+document.getElementById('clear').addEventListener('click', ()=>{
+  filterInput.value='';
+  filterInput.dispatchEvent(new Event('input'));
+});
+
+// Load a default example game
+document.addEventListener('DOMContentLoaded', ()=>{
+  // load first game as demo
+  loadGame(games[0]);
+});
+</script>
+</body>
+</html>
